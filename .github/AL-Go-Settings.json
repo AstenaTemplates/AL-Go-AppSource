@@ -9,6 +9,9 @@
       }
     }
   ],
+  "$schema": "https://raw.githubusercontent.com/AstenaTemp/AL-Go-Actions/v9.1/.Modules/settings.schema.json",
+  "type": "AppSource App",
+  "templateUrl": "https://github.com/AstenaTemplates/AL-Go-AppSource@Astena",
   "appSourceCopMandatoryAffixes": [
     "CMFRT"
   ],

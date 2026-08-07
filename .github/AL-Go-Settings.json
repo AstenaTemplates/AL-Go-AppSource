@@ -1,5 +1,38 @@
 {
-  "$schema": "https://raw.githubusercontent.com/microsoft/AL-Go-Actions/v9.1/.Modules/settings.schema.json",
-  "type": "AppSource App",
-  "templateUrl": "https://github.com/microsoft/AL-Go-AppSource@main"
+  "ConditionalSettings": [
+    {
+      "workflows": ["Update AL-Go System Files"],
+      "settings": {
+        "workflowSchedule": {
+          "cron": "0 3 * * *"
+        }
+      }
+    }
+  ],
+  "appSourceCopMandatoryAffixes": [
+    "CMFRT"
+  ],
+  "enableCodeCop": true,
+  "enableUICop": true,
+  "githubrunner": "self-hosted",
+  "githubRunnerShell": "powershell",
+  "runs-on": "windows-latest",
+  "CICDPushBranches": [
+    "main",
+    "release/*"
+  ],
+  "CICDPullRequestBranches": [
+    "main"
+  ],
+  "DeliverToGitHubPackages": {
+    "ContinuousDelivery": true,
+    "Branches": ["main", "release/*"]
+  },
+  "country": "be",
+  "repoVersion": "28.3",
+  "artifact": "//28.3//first",
+  "failOn": "none",
+  "updateDependencies": false,
+  "versioningStrategy": 3,
+  "generateDependencyArtifact": true
 }

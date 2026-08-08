@@ -7,16 +7,57 @@ Param(
 
 $ErrorActionPreference = 'Stop'
 
-# Target BC version for every app in this repo
-$targetVersion     = '28.3.0.0'   # major.minor drive the app version; AL-Go fills build/revision
-$targetPlatform    = '28.0.0.0'
-$targetApplication = '28.3.0.0'
-$targetRuntime     = '17.0'       # BC 27 == runtime 16.0 (major.minor only)
+# Target BC version for every app in this repo, read from the 'astenaBuildTargets' setting.
+# AL-Go's ReadSettings action merges .github/AL-Go-Settings.json with the ALGoOrgSettings and
+# ALGoRepoSettings GitHub variables and publishes the result in $env:Settings, so this picks up
+# an org- or repo-level override for free.
+#
+# The values below are only the fallback for running outside a workflow (localDevEnv.ps1 /
+# cloudDevEnv.ps1), where $env:Settings does not exist.
+$buildTargets = [ordered]@{
+    version              = '28.3.0.0'   # major.minor drive the app version; AL-Go fills build/revision
+    platform             = '28.0.0.0'
+    application          = '28.3.0.0'
+    runtime              = '17.0'       # BC 28 == runtime 17.0 (major.minor only)
+    dependencyPublishers = @('Microsoft')
+}
+
+if ($env:Settings) {
+    $astenaBuildTargets = ($env:Settings | ConvertFrom-Json).astenaBuildTargets
+    if ($null -ne $astenaBuildTargets) {
+        foreach ($property in $astenaBuildTargets.PSObject.Properties) {
+            if (-not $buildTargets.Contains($property.Name)) {
+                Write-Host "::warning::Ignoring unknown astenaBuildTargets setting '$($property.Name)'"
+                continue
+            }
+            $buildTargets[$property.Name] = $property.Value
+        }
+        Write-Host "Using astenaBuildTargets from settings"
+    }
+    else {
+        Write-Host "::warning::astenaBuildTargets is not defined in the settings - falling back to the defaults in PreCompileApp.ps1"
+    }
+}
+else {
+    Write-Host "Settings environment variable is not set - falling back to the defaults in PreCompileApp.ps1"
+}
+
+# Never write a blank version into app.json - fail the build instead
+@('version', 'platform', 'application', 'runtime') | ForEach-Object {
+    if ([string]::IsNullOrWhiteSpace("$($buildTargets[$_])")) {
+        throw "astenaBuildTargets.$_ is empty - refusing to update app.json"
+    }
+}
+
+$targetVersion     = $buildTargets.version
+$targetPlatform    = $buildTargets.platform
+$targetApplication = $buildTargets.application
+$targetRuntime     = $buildTargets.runtime
 
 # Dependencies on apps from these publishers are pinned to $targetDependencyVersion.
 # Microsoft's system, base and test-toolkit apps all carry the application version,
 # and app.json dependency versions are a minimum, so 28.3.0.0 is satisfied by 28.3.<build>.<rev>.
-$dependencyPublishers    = @('Microsoft')
+$dependencyPublishers    = @($buildTargets.dependencyPublishers)
 $targetDependencyVersion = $targetApplication
 
 $appProjectFolder = $compilationParams.Value.appProjectFolder

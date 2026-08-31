@@ -1,50 +1,5 @@
 {
-  "ConditionalSettings": [
-    {
-      "workflows": ["Update AL-Go System Files"],
-      "settings": {
-        "workflowSchedule": {
-          "cron": "0 3 * * *"
-        }
-      }
-    }
-  ],
-  "$schema": "https://raw.githubusercontent.com/AstenaTemp/AL-Go-Actions/v9.1/.Modules/settings.schema.json",
+  "$schema": "https://raw.githubusercontent.com/microsoft/AL-Go-Actions/v9.2/.Modules/settings.schema.json",
   "type": "AppSource App",
-  "templateUrl": "https://github.com/AstenaTemplates/AL-Go-AppSource@Astena",
-  "appSourceCopMandatoryAffixes": [
-    "CMFRT"
-  ],
-  "enableCodeCop": true,
-  "enableUICop": true,
-  "githubrunner": "self-hosted",
-  "githubRunnerShell": "powershell",
-  "runs-on": "windows-latest",
-  "CICDPushBranches": [
-    "main",
-    "release/*"
-  ],
-  "CICDPullRequestBranches": [
-    "main"
-  ],
-  "DeliverToGitHubPackages": {
-    "ContinuousDelivery": true,
-    "Branches": ["main", "release/*"]
-  },
-  "country": "be",
-  "repoVersion": "28.3",
-  "artifact": "//28.3//first",
-  "failOn": "none",
-  "updateDependencies": false,
-  "versioningStrategy": 3,
-  "generateDependencyArtifact": true,
-  "astenaBuildTargets": {
-    "version": "28.3.0.0",
-    "platform": "28.0.0.0",
-    "application": "28.3.0.0",
-    "runtime": "17.0",
-    "dependencyPublishers": [
-      "Microsoft"
-    ]
-  }
+  "templateUrl": "https://github.com/AstenaTemplates/AL-Go-AppSource@Astena"
 }
